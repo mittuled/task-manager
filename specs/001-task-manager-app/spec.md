@@ -422,7 +422,7 @@ A user working in a shared project wants to see recent activity and discuss task
 **Drag and Drop**
 - **FR-048**: System MUST support drag and drop for reordering tasks, moving tasks between sections/projects, and creating sub-tasks
 - **FR-049**: System MUST support drag and drop in Board view between columns
-- **FR-050**: System MUST support reordering projects in the sidebar via drag and drop
+- **FR-050**: System MUST support reordering projects in the sidebar via drag and drop *(see also FR-018)*
 
 **Multi-Select**
 - **FR-051**: System MUST support selecting multiple tasks (Ctrl+click) with a bulk action toolbar
@@ -462,7 +462,7 @@ A user working in a shared project wants to see recent activity and discuss task
 
 **User Accounts**
 - **FR-075**: System MUST support user authentication via Sign in with Apple (all platforms) and email/password (web). On macOS/iOS, authentication uses Apple ID natively. On web, Sign in with Apple uses CloudKit JS; email/password users access CloudKit via a server-side intermediary.
-- **FR-076**: System MUST sync all user data across devices when logged in, regardless of authentication method (Apple ID or email/password)
+- **FR-076**: System MUST sync all user data across devices when logged in, regardless of authentication method (Apple ID or email/password) *(auth-gated access to sync mechanism defined in FR-057)*
 - **FR-077**: System MUST support user profiles with display name, avatar, and notification preferences
 
 **Collaboration**
@@ -474,7 +474,7 @@ A user working in a shared project wants to see recent activity and discuss task
 - **FR-087**: System MUST allow users to configure notification preferences per event type (invitations, assignments, completions, comments), choosing between in-app only, push only, both, or none
 - **FR-083**: System MUST support an activity feed per shared project showing recent changes (task created, completed, assigned, commented)
 - **FR-084**: System MUST support comments on tasks in shared projects, visible to all project members
-- **FR-085**: System MUST handle concurrent edits in shared projects with last-write-wins and real-time update propagation
+- **FR-085**: System MUST handle concurrent edits in shared projects with last-write-wins and real-time update propagation *(collaboration-specific application of FR-061 conflict resolution)*
 
 **Keyboard Shortcuts**
 - **FR-073**: System MUST provide keyboard shortcuts for all major actions (navigation, task creation, search, sync, settings)

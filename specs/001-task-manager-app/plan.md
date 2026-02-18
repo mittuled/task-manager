@@ -139,4 +139,4 @@ server/
 
 ## Complexity Tracking
 
-> No constitution violations to track (constitution not yet defined).
+> Constitution v1.0.0 ratified 2026-02-18 with 10 principles. All principles pass — no violations to track. See Constitution Check section above.

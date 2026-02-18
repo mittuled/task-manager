@@ -167,16 +167,16 @@
 - [ ] T076 [US1] Implement TaskListViewModel in `apple/Shared/ViewModels/TaskListViewModel.swift` — @FetchRequest for tasks, sorting, filtering by project/section, completion toggle with configurable delay, delete with undo
 - [ ] T077 [US1] Implement TaskEditorViewModel in `apple/Shared/ViewModels/TaskEditorViewModel.swift` — create/edit task, validate title required, save to Core Data, call TaskHistoryService to track changes; support item type toggle (Task vs Note per FR-002)
 - [ ] T078 [US1] Create task list view in `apple/Shared/Views/Tasks/TaskListView.swift` — display tasks with completion checkbox (hidden for Notes), title, priority flag, due date, label chips, attachment count; Liquid Glass materials; empty state when no tasks (FR-095); skeleton loading during fetch (FR-096)
-- [ ] T079 [US1] Create task row component in `apple/Shared/Views/Tasks/TaskRowView.swift` — compact single-line task display with checkbox (conditional on itemType), title, metadata indicators
-- [ ] T080 [US1] Create inline task editor in `apple/Shared/Views/Tasks/TaskEditorView.swift` — expandable editor with title, item type picker (Task/Note), Markdown description, priority picker, date picker, label selector, project/section selector; localized strings via String Catalog
+- [ ] T079 [US1] Create task row component in `apple/Shared/Views/Tasks/TaskRowView.swift` — compact single-line task display with checkbox (conditional on itemType), title, metadata indicators, pin indicator
+- [ ] T080 [US1] Create inline task editor in `apple/Shared/Views/Tasks/TaskEditorView.swift` — expandable editor with title, item type picker (Task/Note), Markdown description with spell check toggle (FR-007), priority picker, date picker, label selector, project/section selector, pin toggle (FR-055); localized strings via String Catalog
 - [ ] T081 [US1] Implement Markdown rendering in `apple/Shared/Views/Components/MarkdownView.swift` — render bold, italic, links, lists, code blocks in task descriptions
 - [ ] T082 [US1] Implement completion sound playback in `apple/Shared/Services/AudioService.swift` — play configurable audio tone on task completion
 - [ ] T083 [US1] Create Inbox view in `apple/Shared/Views/Views/InboxView.swift` — show tasks where project.isInbox == true, sorted by sortOrder; first-launch onboarding prompt (FR-098); empty state with actionable hint
 - [ ] T084 [P] [US1] Implement task Zustand store actions in `web/src/lib/store.ts` — CRUD operations, optimistic updates, sync with CloudKit
 - [ ] T085 [P] [US1] Implement tasks API routes in `web/src/app/api/tasks/route.ts` (GET, POST) and `web/src/app/api/tasks/[id]/route.ts` (PATCH, DELETE) — CloudKit S2S proxy for email users
 - [ ] T086 [US1] Create task list component in `web/src/components/tasks/TaskList.tsx` — render task rows with completion checkbox (hidden for Notes), inline editing; empty state and skeleton loading
-- [ ] T087 [US1] Create task row component in `web/src/components/tasks/TaskRow.tsx` — checkbox (conditional on itemType), title, priority flag, due date, labels, attachment count
-- [ ] T088 [US1] Create task editor component in `web/src/components/tasks/TaskEditor.tsx` — expandable inline editor with all task fields including item type toggle (Task/Note), Markdown editor using react-markdown; i18n keys
+- [ ] T087 [US1] Create task row component in `web/src/components/tasks/TaskRow.tsx` — checkbox (conditional on itemType), title, priority flag, due date, labels, attachment count, pin indicator
+- [ ] T088 [US1] Create task editor component in `web/src/components/tasks/TaskEditor.tsx` — expandable inline editor with all task fields including item type toggle (Task/Note), Markdown editor using react-markdown, spellCheck attribute toggle (FR-007), pin toggle (FR-055); i18n keys
 - [ ] T089 [US1] Create Inbox page in `web/src/app/inbox/page.tsx` — fetch and display inbox tasks, task creation button, onboarding prompt, empty state
 
 **Checkpoint**: Core task CRUD works on all platforms. Task and Note item types distinguished. Change history tracked. Markdown renders. All US1 tests pass green.
@@ -232,14 +232,14 @@
 ### Implementation for US3
 
 - [ ] T111 [US3] Implement Quick Add parser in `apple/Shared/Services/QuickAddParser.swift` — parse title, `!N` priority, `@label` lookup, `#project` lookup, natural language date (tomorrow, next Monday, in 3 days)
-- [ ] T112 [US3] Implement QuickAddViewModel in `apple/Shared/ViewModels/QuickAddViewModel.swift` — parse input, resolve labels/projects, create task, "keep adding" mode, remember last project option
-- [ ] T113 [US3] Create Quick Add overlay in `apple/Shared/Views/Quick/QuickAddView.swift` — text field with live parsing preview, keyboard shortcut trigger, keep-adding toggle; Liquid Glass overlay
+- [ ] T112 [US3] Implement QuickAddViewModel in `apple/Shared/ViewModels/QuickAddViewModel.swift` — parse input, resolve labels/projects, create task, "keep adding" mode, remember last project option, paste-from-clipboard shortcut to create task from clipboard content (FR-044)
+- [ ] T113 [US3] Create Quick Add overlay in `apple/Shared/Views/Quick/QuickAddView.swift` — text field with live parsing preview, keyboard shortcut trigger, keep-adding toggle, paste-to-create button; Liquid Glass overlay
 - [ ] T114 [US3] Implement search service in `apple/Shared/Services/SearchService.swift` — full-text search across tasks, projects, sections, labels using NSPredicate; results grouped by type
 - [ ] T115 [US3] Implement QuickFindViewModel in `apple/Shared/ViewModels/QuickFindViewModel.swift` — debounced search, result grouping, keyboard navigation
 - [ ] T116 [US3] Create Quick Find overlay in `apple/Shared/Views/Quick/QuickFindView.swift` — search field, grouped results list, keyboard navigation; Liquid Glass overlay; empty state for no results
 - [ ] T117 [US3] Register global keyboard shortcuts in `apple/macOS/GlobalHotKey/GlobalHotKeyManager.swift` — Quick Add (configurable) and Quick Find (Cmd+F)
 - [ ] T118 [P] [US3] Implement search API route in `web/src/app/api/search/route.ts` — query CloudKit for matching tasks, projects, labels
-- [ ] T119 [US3] Create Quick Add dialog component in `web/src/components/quick/QuickAddDialog.tsx` — text input with parsing preview, keyboard shortcut trigger; i18n keys
+- [ ] T119 [US3] Create Quick Add dialog component in `web/src/components/quick/QuickAddDialog.tsx` — text input with parsing preview, keyboard shortcut trigger, paste-from-clipboard to create task (FR-044); i18n keys
 - [ ] T120 [US3] Create Quick Find dialog component in `web/src/components/quick/QuickFindDialog.tsx` — search input, grouped results, keyboard navigation; empty state
 - [ ] T121 [US3] Implement natural language date parser for web in `web/src/lib/date-parser.ts` — parse "tomorrow", "next Monday", "in 3 days", etc.
 - [ ] T122 [US3] Implement Quick Add parser for web in `web/src/lib/quick-add-parser.ts` — parse `@` labels, `#` projects, `!` priorities, delegate date parsing to date-parser.ts
