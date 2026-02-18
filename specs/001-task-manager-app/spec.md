@@ -480,6 +480,28 @@ A user working in a shared project wants to see recent activity and discuss task
 - **FR-073**: System MUST provide keyboard shortcuts for all major actions (navigation, task creation, search, sync, settings)
 - **FR-074**: System MUST disable single-key shortcuts when text input fields are focused
 
+**Localization**
+- **FR-099**: All UI strings MUST be externalized into localization files — String Catalogs on native, i18n key files on web — to enable future translation without code changes
+- **FR-100**: Date and number formatting MUST use the system locale (not hardcoded English formats)
+- **FR-101**: Initial release MUST ship with English (en) as the only supported language; localization infrastructure MUST be in place for adding languages later
+
+**Empty, Loading, and Error States**
+- **FR-095**: Empty views (Inbox, projects, search results, labels) MUST display contextual illustrations with actionable hints (e.g., "No tasks yet — tap + to create one") rather than blank screens
+- **FR-096**: Data loading (sync, pagination, search) MUST display skeleton placeholders that match the layout of the expected content to prevent layout shift
+- **FR-097**: Errors (CloudKit unavailable, sync failure, network timeout) MUST display inline banners with a description and a retry action — not modal alert dialogs that block interaction
+- **FR-098**: First-launch empty Inbox MUST display an onboarding prompt guiding the user to create their first task or explore the tutorial project
+
+**Observability**
+- **FR-092**: System MUST implement structured logging for errors, sync failures, and conflict resolutions using os_log (native) and console-based structured logging (web)
+- **FR-093**: System MUST integrate crash reporting — Apple's built-in crash logs on native, and a crash reporting service (e.g., Sentry) on web
+- **FR-094**: System MUST NOT collect user data or usage analytics through observability tools without explicit user consent (per constitution Principle IV)
+
+**Testing (NON-NEGOTIABLE)**
+- **FR-088**: All features MUST be developed using Test-Driven Development (TDD): tests written first, verified to fail, then implementation written to pass tests
+- **FR-089**: Native tests MUST use Swift Testing (@Test macro) for unit tests and XCTest for integration/UI tests
+- **FR-090**: Web tests MUST use Vitest for unit/integration tests and Playwright for end-to-end tests
+- **FR-091**: No feature branch MUST be merged with failing tests; test coverage MUST be maintained for all business logic, services, and view models
+
 ### Key Entities
 
 - **User**: A registered individual. Has a display name, email, avatar, authentication credentials, notification preferences, and personal settings. Can own projects, be a member of shared projects, and be assigned tasks.
@@ -528,18 +550,25 @@ A user working in a shared project wants to see recent activity and discuss task
 - Q: Notification delivery for collaboration events? → A: Both in-app notification center + push notifications, configurable per event type
 - Q: Data storage and sync approach? → A: Use CloudKit as the primary cloud database instead of integrating with Todoist/CalDAV/Google Tasks. Remove third-party sync integrations.
 - Q: Web platform authentication with CloudKit? → A: Web supports Sign in with Apple + email/password (CloudKit JS for Apple users; server-side CloudKit for email users)
+- Q: Testing approach? → A: Enforce TDD per constitution Principle VII — tests MUST be written before implementation for all features. Test tasks MUST be included in tasks.md.
+- Q: Deployment targets? → A: iOS 26+, macOS 26+ (for Liquid Glass design system), Safari 16.4+, Chrome, Firefox, Edge (web)
+- Q: Observability approach? → A: Minimal — structured logging for errors/sync failures (os_log native, console web) + crash reporting (Apple built-in native, Sentry web). No analytics without consent.
+- Q: Empty/loading/error states? → A: Contextual — illustrated empty states with actionable hints, skeleton loading placeholders, inline error banners with retry actions
+- Q: Localization approach? → A: English-only UI at launch with localization infrastructure (String Catalogs native, i18n keys web). System locale for date/number formatting.
 
 ## Assumptions
 
-- The app targets three platforms: native macOS app, native iOS app, and a web application. All three share the same feature set with platform-appropriate UX adaptations.
+- The app targets three platforms: native macOS app (macOS 26+), native iOS app (iOS 26+), and a web application (Safari 16.4+, Chrome, Firefox, Edge). All three share the same feature set with platform-appropriate UX adaptations. The native apps use Apple's Liquid Glass design system.
 - The app requires user accounts for multi-user collaboration features. On macOS/iOS, authentication is via Sign in with Apple (Apple ID). On web, users can use Sign in with Apple or email/password; email/password users access CloudKit through a server-side intermediary that bridges non-Apple accounts to CloudKit storage.
 - Local-first architecture with CloudKit sync: data is cached locally for offline use and syncs to CloudKit when connected. The app remains functional offline for personal tasks. CloudKit private database stores personal data; shared database stores collaborative project data.
 - Projects can be personal (private to one user) or shared (visible to invited collaborators with role-based permissions).
 - Task assignment: any task in a shared project can be assigned to one or more project members.
 - Natural language date parsing supports English at minimum; additional language support is desirable but not required for initial release.
+- All UI strings MUST use localization infrastructure from day one: String Catalogs on native (Xcode), i18n key files on web. Initial release is English-only, but the infrastructure enables future translation without code changes. Date and number formatting MUST use the system locale.
 - The tutorial/onboarding project is auto-created on first launch to guide new users.
 - Default labels are auto-created on first launch to provide starting structure.
 - Platform-specific capabilities: macOS supports menu bar presence, global hotkeys, and background notifications. iOS supports widgets, share extensions, and push notifications. Web supports browser notifications and PWA installability.
 - Completed task pagination defaults to 15 items per page to maintain performance.
 - On macOS, the app supports a system-wide Quick Add shortcut (global hotkey or menu bar). On iOS, Quick Add is available via widget and share extension. On web, Quick Add is an in-app dialog.
 - On macOS and iOS, secure credential storage uses the system Keychain. On web, credentials are stored via secure browser mechanisms.
+- Test-Driven Development is mandatory per project constitution. All features require tests written before implementation code. Tasks.md must include test tasks for each user story.
