@@ -51,3 +51,25 @@ All in `.specify/scripts/bash/`, all support `--json` flag for structured output
 ## Templates
 
 All in `.specify/templates/`: spec-template.md, plan-template.md, tasks-template.md, checklist-template.md, constitution-template.md, agent-file-template.md. These are filled by the speckit commands — do not edit templates directly for feature work.
+
+## Constitution (v1.0.0)
+
+10 non-negotiable principles defined in `.specify/memory/constitution.md`:
+
+1. **Local-First Architecture** — data persisted locally first, app works offline
+2. **CloudKit as Single Source of Truth** — no third-party sync backends
+3. **Platform Code Sharing** — 80%+ shared SwiftUI between macOS/iOS
+4. **Privacy by Default** — private DB default, no analytics without consent
+5. **Incremental Delivery** — features by user story, independently deployable
+6. **Field-Level Conflict Resolution** — auto-merge, no manual conflict dialogs
+7. **TDD (NON-NEGOTIABLE)** — tests before implementation, Red-Green-Refactor
+8. **Liquid Glass Design System** — target iOS 26+ / macOS 26+
+9. **Proper Versioning** — SemVer, git tags, backward-compatible CloudKit schema
+10. **Simplicity First (YAGNI)** — no speculative abstractions
+
+## Active Technologies
+- Swift 6.x (native, iOS 26+ / macOS 26+), TypeScript 5.x (web) + SwiftUI (Liquid Glass), Core Data, CloudKit, NSPersistentCloudKitContainer (native); Next.js 14+, React 18+, Auth.js, CloudKit JS, @dnd-kit, react-markdown (web) (001-task-manager-app)
+- Core Data with NSPersistentCloudKitContainer (native local + CloudKit sync); IndexedDB via `idb` (web offline cache); CloudKit private database (personal data) + CloudKit shared database (collaboration) (001-task-manager-app)
+
+## Recent Changes
+- 001-task-manager-app: Constitution v1.0.0 ratified with 10 principles; deployment targets updated to iOS 26+ / macOS 26+ for Liquid Glass

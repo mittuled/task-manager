@@ -31,9 +31,9 @@
 
 ## Notes
 
-- All 87 functional requirements are testable and technology-agnostic
+- 88 functional requirements are testable and technology-agnostic (FR-001 through FR-087, with FR-056-061 rewritten for CloudKit)
 - 18 user stories cover the full feature set with clear priority ordering (P1-P3)
-- 14 edge cases identified covering data integrity, sync conflicts, collaboration boundaries, and UI constraints
+- 15 edge cases identified covering data integrity, CloudKit sync conflicts, collaboration boundaries, and UI constraints
 - 16 measurable success criteria with specific metrics
-- 5 clarifications resolved in session 2026-02-18 (platform, multi-user, sub-task depth, label visibility, notifications)
-- No [NEEDS CLARIFICATION] markers — all ambiguities resolved via clarification session or documented in Assumptions
+- 7 clarifications resolved across 2 sessions on 2026-02-18 (platform, multi-user, sub-task depth, label visibility, notifications, CloudKit storage, web auth)
+- No [NEEDS CLARIFICATION] markers — all ambiguities resolved via clarification sessions or documented in Assumptions

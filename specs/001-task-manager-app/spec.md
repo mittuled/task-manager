@@ -157,22 +157,21 @@ A user wants to receive timely reminders for tasks so they don't miss deadlines.
 
 ---
 
-### User Story 9 - Cloud Synchronization (Priority: P3)
+### User Story 9 - Cloud Sync via CloudKit (Priority: P1)
 
-A user wants to sync their tasks across devices using Todoist, CalDAV (Nextcloud/Radicale), or Google Tasks.
+A user wants their tasks, projects, labels, and settings to automatically sync across all their devices (macOS, iOS, web) without manual configuration. Data is stored in CloudKit and syncs seamlessly.
 
-**Why this priority**: Sync enables multi-device workflows but the app must be fully functional offline first. This builds on the complete local experience.
+**Why this priority**: CloudKit is the primary data store for the app, not an optional add-on. Cross-device sync is core to the multi-platform experience and underpins collaboration features.
 
-**Independent Test**: Can be tested by connecting a sync account, verifying two-way sync of tasks/projects/labels, and testing offline mode with queued changes.
+**Independent Test**: Can be tested by creating tasks on one device (e.g., macOS), then verifying they appear on another device (e.g., iOS or web) within seconds.
 
 **Acceptance Scenarios**:
 
-1. **Given** the user has a Todoist account, **When** they authenticate via OAuth, **Then** their Todoist projects, tasks, sections, labels, and reminders sync bidirectionally
-2. **Given** the user has a CalDAV server (Nextcloud, Radicale, etc.), **When** they configure the connection, **Then** tasks sync bidirectionally via the CalDAV protocol
-3. **Given** sync is configured, **When** changes are made locally, **Then** changes sync automatically every 15 minutes and on-demand via manual sync
-4. **Given** the user is offline, **When** they create or modify tasks, **Then** changes are queued and sync when connectivity is restored
-5. **Given** multiple sync sources are connected, **When** the user views the sync status, **Then** a status indicator shows syncing/completed/failed state for each source
-6. **Given** the user has a self-signed SSL certificate on their CalDAV server, **When** they configure the connection, **Then** an option to bypass SSL verification is available
+1. **Given** a logged-in user on any device, **When** they create or modify a task, **Then** the change syncs to all their other devices automatically via CloudKit
+2. **Given** the user is offline, **When** they create or modify tasks, **Then** changes are stored locally and sync to CloudKit when connectivity is restored
+3. **Given** a shared project exists, **When** any member makes a change, **Then** the change propagates to all members' devices via CloudKit shared database
+4. **Given** two devices edit the same record while offline, **When** both reconnect, **Then** CloudKit conflict resolution applies (last-write-wins with field-level merging where possible)
+5. **Given** the user is logged in, **When** they check sync status, **Then** a status indicator shows the current sync state (up to date, syncing, or error)
 
 ---
 
@@ -292,7 +291,8 @@ A user wants to create an account, log in, and access their tasks from any platf
 1. **Given** a new user, **When** they sign up with email and password, **Then** an account is created and they are logged in with an empty Inbox
 2. **Given** a registered user, **When** they log in on a different device, **Then** all their tasks, projects, and settings sync to the new device
 3. **Given** a logged-in user, **When** they view their profile, **Then** they can update their display name, avatar, and notification preferences
-4. **Given** a user wants password-less access, **When** they choose social login (Apple, Google), **Then** they are authenticated and linked to their account
+4. **Given** a user on macOS/iOS, **When** they choose Sign in with Apple, **Then** they are authenticated via Apple ID and their data syncs via CloudKit
+5. **Given** a user on web without an Apple ID, **When** they sign up with email/password, **Then** an account is created and their data syncs via the server-side CloudKit intermediary
 
 ---
 
@@ -335,11 +335,11 @@ A user working in a shared project wants to see recent activity and discuss task
 
 - What happens when a user creates a task with no title? The system should require at least a title to save a task.
 - What happens when a recurring task's end date has passed? No new instances should be created, and the completed history should remain visible.
-- What happens when sync fails mid-operation? Local changes should be preserved and retry logic should handle partial sync gracefully.
+- What happens when CloudKit sync fails mid-operation? Local changes should be preserved and retry logic should handle partial sync gracefully with exponential backoff.
 - What happens when a user tries to add a sub-task to an item that is already a sub-task? The system should prevent nesting beyond one level and show an informative message.
 - What happens when a project is archived while containing tasks with active reminders? Reminders should be paused for archived project tasks.
 - What happens when the user drags a task with sub-tasks to become a sub-task itself? The system should prevent this since it would create a second nesting level; show an informative message.
-- What happens when two sync sources conflict (same task modified in both places)? The most recent change should win, with conflict resolution logging.
+- What happens when two devices modify the same record offline and then sync? CloudKit's last-write-wins applies with field-level merging where possible; conflicts are logged in task history.
 - What happens when the database becomes corrupted? Integrity verification should run on startup with a recovery option from the most recent backup.
 - What happens when the user tries to assign a label that was deleted? The label reference should be cleanly removed from affected tasks.
 - What happens when natural language date parsing is ambiguous (e.g., "next Friday" on a Friday)? The system should default to the nearest future occurrence and allow manual correction.
@@ -435,13 +435,13 @@ A user working in a shared project wants to see recent activity and discuss task
 **Pin/Bookmark**
 - **FR-055**: System MUST allow users to pin/bookmark tasks, viewable in a dedicated Pinboard view
 
-**Synchronization**
-- **FR-056**: System MUST support two-way sync with Todoist via OAuth authentication
-- **FR-057**: System MUST support two-way sync with CalDAV servers (Nextcloud, Radicale, generic CalDAV)
-- **FR-058**: System MUST support automatic sync at configurable intervals (default: 15 minutes)
-- **FR-059**: System MUST support offline operation with change queuing and sync on reconnection
-- **FR-060**: System MUST display sync status (syncing, completed, failed) per source
-- **FR-061**: System MUST support multiple simultaneous sync accounts
+**Cloud Sync (CloudKit)**
+- **FR-056**: System MUST use CloudKit as the primary cloud database for storing and syncing all user data (tasks, projects, sections, labels, reminders, attachments, settings)
+- **FR-057**: System MUST sync data automatically across all user devices (macOS, iOS, web) via CloudKit private database for personal data
+- **FR-058**: System MUST use CloudKit shared database for shared/collaborative projects, enabling real-time sync across project members
+- **FR-059**: System MUST support offline operation with local caching; changes sync to CloudKit when connectivity is restored
+- **FR-060**: System MUST display sync status (up to date, syncing, error) to the user
+- **FR-061**: System MUST handle CloudKit conflict resolution (last-write-wins with field-level merging where possible)
 
 **Calendar Integration**
 - **FR-062**: System MUST optionally display system calendar events alongside tasks in Scheduled view
@@ -461,8 +461,8 @@ A user working in a shared project wants to see recent activity and discuss task
 - **FR-072**: System MUST support data migration from predecessor applications
 
 **User Accounts**
-- **FR-075**: System MUST support user registration via email/password and social login (Apple, Google)
-- **FR-076**: System MUST sync all user data across devices when logged in
+- **FR-075**: System MUST support user authentication via Sign in with Apple (all platforms) and email/password (web). On macOS/iOS, authentication uses Apple ID natively. On web, Sign in with Apple uses CloudKit JS; email/password users access CloudKit via a server-side intermediary.
+- **FR-076**: System MUST sync all user data across devices when logged in, regardless of authentication method (Apple ID or email/password)
 - **FR-077**: System MUST support user profiles with display name, avatar, and notification preferences
 
 **Collaboration**
@@ -484,13 +484,13 @@ A user working in a shared project wants to see recent activity and discuss task
 
 - **User**: A registered individual. Has a display name, email, avatar, authentication credentials, notification preferences, and personal settings. Can own projects, be a member of shared projects, and be assigned tasks.
 - **Task**: The core work item. Has a title, optional description (Markdown), completion status, priority (1-4), due date, deadline, recurrence pattern, parent task (for sub-tasks), project, section, labels, reminders, attachments, pin status, assignee(s), comments, creator, and change history.
-- **Project**: A container for organizing tasks. Has a name, color, icon, view mode (list/board), parent project (for nesting), archive status, sort order, associated sync source, sharing mode (personal/shared), and member list with roles.
+- **Project**: A container for organizing tasks. Has a name, color, icon, view mode (list/board), parent project (for nesting), archive status, sort order, sharing mode (personal/shared), and member list with roles. Personal projects sync via CloudKit private database; shared projects sync via CloudKit shared database.
 - **Project Membership**: The relationship between a user and a shared project. Has a role (owner, editor, viewer), invitation status (pending, accepted, declined), and join date.
 - **Section**: A grouping within a project. Has a name, order position, and parent project. Becomes a column in Board view.
 - **Label**: A tag for categorizing tasks across projects. Has a name, color, visibility (personal or public), owner, and is assignable to multiple tasks. Public labels are visible to all members of the owner's shared projects.
 - **Reminder**: A notification trigger for a task. Can be absolute (specific date/time) or relative (offset from due date). Multiple per task.
 - **Attachment**: A file or link associated with a task. Has a type (file/link), reference path/URL, and display name.
-- **Sync Source**: A connected external service (Todoist, CalDAV, Google Tasks). Has authentication credentials, sync status, last sync timestamp, and configuration.
+- **Sync State**: Tracks CloudKit synchronization status per device. Has last sync timestamp, pending change count, sync status (up to date, syncing, error), and conflict log.
 - **Notification**: An in-app or push alert for a user. Has a type (invitation, assignment, completion, comment, reminder), read/unread status, timestamp, actor, target entity, and delivery channel (in-app, push, or both).
 - **Comment**: A text note on a task in a shared project. Has content, author, timestamp, and parent task.
 - **Activity**: A log entry for changes in a shared project. Has an action type (created, completed, assigned, commented), actor, target entity, and timestamp.
@@ -505,7 +505,7 @@ A user working in a shared project wants to see recent activity and discuss task
 - **SC-003**: Quick Find returns relevant results within 1 second of typing for datasets of up to 10,000 tasks
 - **SC-004**: 90% of users can successfully create a project, add sections, and organize tasks on their first attempt without documentation
 - **SC-005**: Board view renders up to 100 cards across columns without perceptible lag
-- **SC-006**: Sync completes for up to 1,000 tasks within 30 seconds per source
+- **SC-006**: CloudKit sync propagates changes to other devices within 5 seconds when online; initial full sync of up to 10,000 records completes in under 30 seconds
 - **SC-007**: Reminders fire within 1 minute of their scheduled time
 - **SC-008**: The app launches to the home view in under 3 seconds on standard hardware
 - **SC-009**: Backup creation and restoration complete in under 30 seconds for datasets of up to 10,000 tasks
@@ -526,12 +526,14 @@ A user working in a shared project wants to see recent activity and discuss task
 - Q: Sub-task nesting depth? → A: 1 level only (tasks have sub-tasks, sub-tasks cannot nest further)
 - Q: Label visibility in shared projects? → A: Labels are personal by default, with an option to mark them as public (visible to all members of shared projects)
 - Q: Notification delivery for collaboration events? → A: Both in-app notification center + push notifications, configurable per event type
+- Q: Data storage and sync approach? → A: Use CloudKit as the primary cloud database instead of integrating with Todoist/CalDAV/Google Tasks. Remove third-party sync integrations.
+- Q: Web platform authentication with CloudKit? → A: Web supports Sign in with Apple + email/password (CloudKit JS for Apple users; server-side CloudKit for email users)
 
 ## Assumptions
 
 - The app targets three platforms: native macOS app, native iOS app, and a web application. All three share the same feature set with platform-appropriate UX adaptations.
-- The app requires user accounts for multi-user collaboration features. Users can sign up, log in, and manage their profile.
-- Local-first architecture with cloud sync: data is cached locally for offline use and syncs to the server when connected. The app remains functional offline for personal tasks.
+- The app requires user accounts for multi-user collaboration features. On macOS/iOS, authentication is via Sign in with Apple (Apple ID). On web, users can use Sign in with Apple or email/password; email/password users access CloudKit through a server-side intermediary that bridges non-Apple accounts to CloudKit storage.
+- Local-first architecture with CloudKit sync: data is cached locally for offline use and syncs to CloudKit when connected. The app remains functional offline for personal tasks. CloudKit private database stores personal data; shared database stores collaborative project data.
 - Projects can be personal (private to one user) or shared (visible to invited collaborators with role-based permissions).
 - Task assignment: any task in a shared project can be assigned to one or more project members.
 - Natural language date parsing supports English at minimum; additional language support is desirable but not required for initial release.
